@@ -7,6 +7,14 @@ Amex Helper 用于导出 American Express 卡片余额、Membership Rewards 积�
 - `dist/amex-helper.user.js`：油猴脚本，适合单个已登录 Amex 浏览器会话。
 - `dist/amex-data-fetcher.mjs`：批量导出脚本，支持 HubStudio 和 AdsPower；一个浏览器 Profile 对应一个 Amex 账号。
 
+## 先选一种用法
+
+只想在当前登录的页面下载 CSV，按下方「油猴脚本」安装浏览器扩展和脚本即可。想一次处理多个账号，下载完整的 `dist/` 目录，并安装 Node.js。**AdsPower 和 HubStudio 二选一**，只按已有 Profile 所在平台的章节安装和配置。
+
+批量导出使用 **Node.js 22.4 或更新的 LTS 版本**。先在 PowerShell 或终端运行 `node --version`。缺少时，Windows 可执行 `winget install --id OpenJS.NodeJS.LTS --exact`；其他系统使用 [Node.js 官方安装包](https://nodejs.org/en/download)。安装后重新打开终端，在包含 `dist/` 的目录执行 `node dist/amex-data-fetcher.mjs --help`，看到用法即表示命令可以启动。已有构建产物可直接使用。此处导出本地 CSV 无需 `gws` 或 Google 授权。
+
+使用助手时，可以请它安装缺少的 Node.js、检查 `dist/` 是否完整，并按所选后端创建一个示例配置。打开 Profile 后，在 Amex 页面完成登录。
+
 ## 油猴脚本
 
 ### 安装
@@ -37,7 +45,9 @@ Amex Helper 用于导出 American Express 卡片余额、Membership Rewards 积�
 
 ## AdsPower 批量导出
 
-启动 AdsPower Local API 后，在 `amex-login.local.ini` 里填写对应 Profile ID。API 开启安全验证时，在启动导出的终端配置 `ADS_API_KEY`。
+从 [AdsPower 官网](https://www.adspower.com/download)安装客户端，并在其中启动 Local API、创建或选定 Profile。可选用[官方 AdsPower CLI](https://github.com/AdsPower/adspower-browser)，运行 `npm install -g adspower-browser` 安装，在已配置 `ADS_API_KEY` 的终端执行 `ads start`、`ads get-browser-list`。CLI 默认环境与桌面端独立，使用前确认能找到需要的 Profile。
+
+在包含 `dist/` 的目录新建 `amex-login.local.ini`，复制以下内容并替换 Profile ID。API 开启安全验证时，在启动导出的终端配置 `ADS_API_KEY`。
 
 ```ini
 [general]
@@ -55,6 +65,7 @@ node dist/amex-data-fetcher.mjs --config amex-login.local.ini --mode all --out .
 ```
 
 使用本机 Chrome 内核 Profile。若脚本提示会话已过期，在对应窗口登录后继续导出。
+导出结果在 `exports/`。需要交易明细时，使用 `--mode transactions`。
 
 ## HubStudio 批量导出
 
@@ -145,7 +156,7 @@ CLI 交易模式把年度普通流水和虚拟卡结算分别写入 `<out>/trans
 Balance CSV：
 
 ```csv
-card,open date,limit,available,st day,st date,st balance,remaining,total balance,pending,final balance,is due,min due amount,due date,next st date,next due amount,next due date,yr spend,,card ending,description,account_token,account_key,embossed_name
+card,open date,limit,available,st day,st date,st balance,remaining,total balance,pending,final balance,is due,min due amount,due date,next st date,next due amount,next due date,yr spend,1_spend,2_spend,3_spend,4_spend,5_spend,6_spend,7_spend,8_spend,9_spend,10_spend,11_spend,12_spend,,card ending,description,account_token,account_key,embossed_name
 ```
 
 字段说明：
@@ -170,6 +181,7 @@ card,open date,limit,available,st day,st date,st balance,remaining,total balance
 | `next due amount` | `final balance - remaining`，用于估算下一期应还金额。 |
 | `next due date` | 下一账单日后 25 天。 |
 | `yr spend` | 当年 Account Activity 汇总中的 `standard.newCharges`。 |
+| `1_spend` 至 `12_spend` | 当年 1～12 月按入账月份归集的已入账消费。逐笔交易无法与 `yr spend` 对上时，整组月度数据留空。 |
 | 空字段 | 分隔列，便于把余额字段和卡片元数据分开。 |
 | `card ending` | 卡片尾号。 |
 | `description` | 卡片产品名称。 |
