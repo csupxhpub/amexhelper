@@ -5,7 +5,7 @@ Amex Helper 用于导出 American Express 卡片余额、Membership Rewards 积�
 本仓库直接使用 `dist/` 下的文件：
 
 - `dist/amex-helper.user.js`：油猴脚本，适合单个已登录 Amex 浏览器会话。
-- `dist/amex-data-fetcher.mjs`：HubStudio 批量导出脚本，适用于导出多个 Amex 账号；一个 HubStudio Profile 对应一个 Amex 账号。
+- `dist/amex-data-fetcher.mjs`：批量导出脚本，支持 HubStudio 和 AdsPower；一个浏览器 Profile 对应一个 Amex 账号。
 
 ## 油猴脚本
 
@@ -34,6 +34,27 @@ Amex Helper 用于导出 American Express 卡片余额、Membership Rewards 积�
 - `{index}_virtual_transactions_{YYYYMMDD}_{YYYYMMDD}.csv` 保存同一区间的虚拟卡结算，含所属主卡、别名和尾号。
 
 在面板选好 From 和 To 后，点击 **Transactions CSV** 旁的 **Export**，浏览器会下载两份文件。读取不完整的文件会加上 `_partial`。Amex 要求二次授权时，导出面板会显示管理页链接、步骤和五分钟倒计时。在已有虚拟卡上点击 **View Card details**，按 Amex 提示完成验证，导出会自动继续。同一批次再次要求验证时会重新计时。
+
+## AdsPower 批量导出
+
+启动 AdsPower Local API 后，在 `amex-login.local.ini` 里填写对应 Profile ID。API 开启安全验证时，在启动导出的终端配置 `ADS_API_KEY`。
+
+```ini
+[general]
+browser_provider = adspower
+base_url = http://127.0.0.1:50325
+keep_open = true
+
+[profile.00]
+adspower_profile_id = replace-with-adspower-profile-id
+account_index = 00
+```
+
+```bash
+node dist/amex-data-fetcher.mjs --config amex-login.local.ini --mode all --out ./exports
+```
+
+使用本机 Chrome 内核 Profile。若脚本提示会话已过期，在对应窗口登录后继续导出。
 
 ## HubStudio 批量导出
 
