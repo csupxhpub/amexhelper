@@ -6,20 +6,24 @@ export function browserProvider(value = "hubstudio") {
   return provider;
 }
 
+export function adsPowerBaseUrl(baseUrl) {
+  let url;
+  try {
+    url = new URL(baseUrl);
+  } catch {
+    throw stableError("ADSPOWER_BASE_URL_INVALID");
+  }
+  if (!["127.0.0.1", "localhost", "local.adspower.net"].includes(url.hostname)
+    || !["http:", "https:"].includes(url.protocol) || url.username || url.password
+    || url.pathname !== "/" || url.search || url.hash) {
+    throw stableError("ADSPOWER_BASE_URL_INVALID");
+  }
+  return url.origin;
+}
+
 export class AdsPowerClient {
   constructor(baseUrl = ADSPOWER_BASE_URL, { apiKey = process.env.ADS_API_KEY, timeoutMs = 30000 } = {}) {
-    let url;
-    try {
-      url = new URL(baseUrl);
-    } catch {
-      throw stableError("ADSPOWER_BASE_URL_INVALID");
-    }
-    if (!["127.0.0.1", "localhost", "local.adspower.net"].includes(url.hostname)
-      || !["http:", "https:"].includes(url.protocol) || url.username || url.password
-      || url.pathname !== "/" || url.search || url.hash) {
-      throw stableError("ADSPOWER_BASE_URL_INVALID");
-    }
-    this.baseUrl = url.origin;
+    this.baseUrl = adsPowerBaseUrl(baseUrl);
     this.apiKey = String(apiKey || "").trim();
     this.timeoutMs = timeoutMs;
   }

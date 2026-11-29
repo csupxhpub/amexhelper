@@ -97,7 +97,7 @@ node dist/amex-data-fetcher.mjs \
 
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |
-| `--base-url <url>` | `http://127.0.0.1:6873` | HubStudio Desktop 本地 API 地址，也可用 `HUBSTUDIO_BASE_URL` 指定。 |
+| `--base-url <url>` | 随后端选择 | 本地 API 地址。AdsPower 默认本机 50325，HubStudio 默认本机 6873。仅 HubStudio 支持 `HUBSTUDIO_BASE_URL`。 |
 | `--profile <containerCode>=<index>` | 无 | Profile 与 Amex Account Index 的映射；多个 Profile 重复传入。 |
 | `--config <file>` | 无 | 从共享 INI 或原有 JSON 配置读取 Profile 列表；可替代 `--profile`。 |
 | `--out <dir>` | `./amex_export_{yyyymmdd}` | CSV 输出目录。 |
@@ -107,7 +107,7 @@ node dist/amex-data-fetcher.mjs \
 | `--merchant <name>` | 无 | 可重复的虚拟卡对账提示，不过滤交易明细。 |
 | `--virtual-alias-evidence <file>` | 无 | 可选的本地 JSON，用已核实的别名补充普通流水。 |
 | `--login-timeout-ms <ms>` | `600000` | 等待手工登录或验证的最长时间。 |
-| `--keep-open` | 关闭 | 导出完成后保留 HubStudio 浏览器窗口。 |
+| `--keep-open` | 关闭 | 导出完成后保留所选 Profile 的浏览器窗口。 |
 | `--close-on-complete` | 关闭 | 覆盖配置中的 `keep_open = true`，导出后关闭窗口。 |
 | `--help` / `-h` | 无 | 显示帮助。 |
 
