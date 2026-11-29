@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Amex Helper
 // @namespace    https://global.americanexpress.com/
-// @version      0.4.25
+// @version      0.4.26
 // @description  Export Amex card balance, Membership Rewards, benefits, and explicitly requested transaction data as CSV files.
 // @author       Amex Helper
 // @match        https://global.americanexpress.com/overview
