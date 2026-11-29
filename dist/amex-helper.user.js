@@ -3,7 +3,7 @@
 // @namespace    https://global.americanexpress.com/
 // @version      0.4.25
 // @description  Export Amex card balance, Membership Rewards, benefits, and explicitly requested transaction data as CSV files.
-// @author       Codex
+// @author       Amex Helper
 // @match        https://global.americanexpress.com/overview
 // @match        https://global.americanexpress.com/dashboard*
 // @grant        GM_xmlhttpRequest
