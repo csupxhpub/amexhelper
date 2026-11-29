@@ -17,6 +17,8 @@ Amex Helper 用于导出 American Express 卡片余额、Membership Rewards 积�
 
 ## 油猴脚本
 
+油猴脚本在已登录的 Amex 页面中导出 CSV，无需 AdsPower Local API。
+
 ### 安装
 
 1. Chrome 安装 Tampermonkey 扩展：`https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo`。
@@ -44,6 +46,8 @@ Amex Helper 用于导出 American Express 卡片余额、Membership Rewards 积�
 在面板选好 From 和 To 后，点击 **Transactions CSV** 旁的 **Export**，浏览器会下载两份文件。读取不完整的文件会加上 `_partial`。Amex 要求二次授权时，导出面板会显示管理页链接、步骤和五分钟倒计时。在已有虚拟卡上点击 **View Card details**，按 Amex 提示完成验证，导出会自动继续。同一批次再次要求验证时会重新计时。
 
 ## AdsPower 批量导出
+
+**AdsPower Local API 至少需要 Professional 付费套餐，免费版不支持。** [AdsPower 官方套餐对比](https://www.adspower.com/pricing)
 
 从 [AdsPower 官网](https://www.adspower.com/download)安装客户端，并在其中启动 Local API、创建或选定 Profile。可选用[官方 AdsPower CLI](https://github.com/AdsPower/adspower-browser)，运行 `npm install -g adspower-browser` 安装，在已配置 `ADS_API_KEY` 的终端执行 `ads start`、`ads get-browser-list`。CLI 默认环境与桌面端独立，使用前确认能找到需要的 Profile。
 
