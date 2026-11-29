@@ -34,6 +34,47 @@ export function accountActivityPage(response) {
   return { rows: groups.flatMap(group => group.transactions), count };
 }
 
+export const MONTHLY_SPEND_COLUMNS = Array.from({ length: 12 }, (_, i) => `${i + 1}_spend`);
+
+export function monthlySpendByPostingDate(transactions, year, yearSpend, transactionDate, transactionIdentity) {
+  const cents = MONTHLY_SPEND_COLUMNS.map(() => 0);
+  const seen = new Set();
+  for (const transaction of transactions) {
+    if (String(transaction.status).toLowerCase() !== "posted" || String(transaction.type).toUpperCase() !== "DEBIT") continue;
+    const date = transactionDate(transaction);
+    if (!date) throw new Error("Posted debit has no transaction date");
+    if (!date.startsWith(`${year}-`)) continue;
+    const month = Number(date.slice(5, 7));
+    const { amount, currency } = transaction.transactionAmount || {};
+    const value = spendCents(amount);
+    if (!Number.isInteger(month) || month < 1 || month > 12 || value === null || currency !== "USD") {
+      throw new Error("Posted debit has an invalid month or USD amount");
+    }
+    const identity = transactionIdentity(transaction);
+    if (seen.has(identity)) continue;
+    seen.add(identity);
+    cents[month - 1] += value;
+  }
+  if (cents.reduce((sum, value) => sum + value, 0) !== spendCents(yearSpend)) {
+    throw new Error("Monthly spend does not reconcile with yr spend");
+  }
+  return Object.fromEntries(MONTHLY_SPEND_COLUMNS.map((column, i) => [column, (cents[i] / 100).toFixed(2)]));
+}
+
+export function summarizeMonthlySpend(rows) {
+  return Object.fromEntries(MONTHLY_SPEND_COLUMNS.map(column => {
+    const cents = rows.map(row => spendCents(row[column]));
+    const total = cents.includes(null) ? "" : (cents.reduce((sum, value) => sum + value, 0) / 100).toFixed(2);
+    return [column, total];
+  }));
+}
+
+function spendCents(value) {
+  if (!/^-?\d+(?:\.\d{1,2})?$/.test(String(value ?? ""))) return null;
+  const cents = Math.round(Number(value) * 100);
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
 export function validateVirtualCardHistoryResponse(response) {
   const hasErrors = Array.isArray(response?.errors) ? response.errors.length > 0 : Boolean(response?.errors);
   if (!response || typeof response !== "object" || response.code || response.error || hasErrors) {
