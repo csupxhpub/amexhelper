@@ -6,6 +6,7 @@ Amex Helper 用于导出 American Express 卡片余额、Membership Rewards 积�
 
 - `dist/amex-helper.user.js`：油猴脚本，适合单个已登录 Amex 浏览器会话。
 - `dist/amex-data-fetcher.mjs`：批量导出脚本，支持 HubStudio 和 AdsPower；一个浏览器 Profile 对应一个 Amex 账号。
+- `dist/amex-profile-cleanup.mjs`：在导出和授权均已完成后，将已打开的目标 Profile 清理为一个 Amex Overview 标签页。
 
 ## 先选一种用法
 
@@ -14,6 +15,16 @@ Amex Helper 用于导出 American Express 卡片余额、Membership Rewards 积�
 批量导出使用 **Node.js 22.4 或更新的 LTS 版本**。先在 PowerShell 或终端运行 `node --version`。缺少时，Windows 可执行 `winget install --id OpenJS.NodeJS.LTS --exact`；其他系统使用 [Node.js 官方安装包](https://nodejs.org/en/download)。安装后重新打开终端，在包含 `dist/` 的目录执行 `node dist/amex-data-fetcher.mjs --help`，看到用法即表示命令可以启动。已有构建产物可直接使用。此处导出本地 CSV 无需 `gws` 或 Google 授权。
 
 使用助手时，可以请它安装缺少的 Node.js、检查 `dist/` 是否完整，并按所选后端创建一个示例配置。打开 Profile 后，在 Amex 页面完成登录。
+
+### 虚拟卡导出后的标签页清理
+
+确定指定 Profile 的导出和验证已结束后运行：
+
+```bash
+node dist/amex-profile-cleanup.mjs --config amex-login.local.ini --profile 03
+```
+
+命令按配置里的账号短编号选择已经打开的 Profile，确认 Amex Overview 就绪后关闭该 Profile 的其他标签页。重复传入 `--profile` 可清理多个已完成的 Profile。
 
 ## 油猴脚本
 
