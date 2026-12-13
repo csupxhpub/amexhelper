@@ -16,7 +16,7 @@ Amex Helper 用于导出 American Express 卡片余额、Membership Rewards 积�
 
 使用助手时，可以请它安装缺少的 Node.js、检查 `dist/` 是否完整，并按所选后端创建一个示例配置。打开 Profile 后，在 Amex 页面完成登录。
 
-多账号普通数据导出使用同一个命令传入所有目标 Profile，默认最多并发 4 个。脚本依次等待需要恢复登录的 Profile，并依次写入汇总文件。交易明细默认串行处理。
+多账号数据导出（含普通数据与交易明细）使用同一个命令传入所有目标 Profile，默认最多并发 4 个。脚本依次等待需要恢复登录的 Profile，并依次写入汇总文件；需要串行时可传 `--serial`。
 
 ### 每个 Profile 完成后的标签页清理
 
@@ -130,7 +130,7 @@ node dist/amex-data-fetcher.mjs \
 | `--config <file>` | 无 | 从共享 INI 或原有 JSON 配置读取 Profile 列表；可替代 `--profile`。 |
 | `--out <dir>` | `./amex_export_{yyyymmdd}` | CSV 输出目录。 |
 | `--mode <mode>` | `all` | 可选 `all`、`balance`、`mr`、`benefits`、`transactions`；`all` 不含交易明细。 |
-| `--parallel` / `--serial` / `--concurrency N` | 普通数据并发 4，交易串行 | 用 `--serial` 强制串行，用 `--concurrency N` 设置并发上限。 |
+| `--parallel` / `--serial` / `--concurrency N` | 默认并发 4 | 用 `--serial` 强制串行，用 `--concurrency N` 设置并发上限。 |
 | `--year YYYY` | 当前自然年 | 交易模式默认年度全量；与显式日期区间互斥。 |
 | `--from` / `--to` | 无 | 可选的 `YYYY-MM-DD` 闭区间，必须成对提供，不能与 `--year` 混用。 |
 | `--merchant <name>` | 无 | 可重复的虚拟卡对账提示，不过滤交易明细。 |
@@ -142,7 +142,7 @@ node dist/amex-data-fetcher.mjs \
 
 推荐直接复用 `amex-login.local.ini`。脚本会读取 `[general]` 中的 `base_url`、`login_timeout_ms`、`keep_open`，并处理所有已启用的 `[profile.xx]`。其中的账号密码不会被读取用于数据导出。
 
-CLI 交易模式把年度普通流水和虚拟卡结算分别写入 `<out>/transactions/{year}/{index}_transactions_{year}.csv` 和 `<out>/transactions/{year}/{index}_virtual_transactions_{year}.csv`。显式日期区间的两份文件写入 `<out>/transactions/ranges/`，文件名包含起止日期。读取不完整的文件会标记 `_partial`，已有完整文件继续保留。
+CLI 交易模式把年度普通流水和虚拟卡结算分别写入 `<out>/transactions/{year}/{index}_transactions_{year}.csv` 和 `<out>/transactions/{year}/{index}_virtual_transactions_{year}.csv`。显式日期区间的两份文件写入 `<out>/transactions/ranges/`，文件名包含起止日期。仅当存在登录失败、主卡流水拉取/分页失败、`CDP_CONNECTION_CLOSED`、网络异常、非 403 的接口故障或账户级异常时，对应文件才标记 `_partial`、保留已有完整文件与汇总并以非零退出码结束；若仅出现虚拟卡接口 HTTP 403 或非致命虚拟卡对账/别名告警（如 `ambiguous alias`、`unmatched settlement`），会继续打印 warning，同时正常写出各账户正式文件与汇总并以退出码 0 结束。
 
 原有 JSON `--config` 仍然兼容，例如：
 
