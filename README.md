@@ -5,6 +5,7 @@ Amex Helper 用于导出 American Express 卡片余额、Membership Rewards 积�
 本仓库直接使用 `dist/` 下的文件：
 
 - `dist/amex-helper.user.js`：油猴脚本，适合单个已登录 Amex 浏览器会话。
+  导出面板只在 Overview 和 Dashboard 显示。主会话保活默认开启，支持已登录的 Amex HTTPS 顶层页面，包括虚拟卡管理页。点击面板“Keep Alive ON”或油猴菜单“Toggle Amex Keep Alive”可关闭，刷新和新开标签会保留选择。每轮间隔约 1～3 分钟。主标签关闭后其他适用标签可接管。开启后会自动确认各标签的官方空闲续期提示，不延长虚拟卡二次授权。离开设备前请停止并退出账户。
 - `dist/amex-data-fetcher.mjs`：批量导出脚本，支持 HubStudio 和 AdsPower；一个浏览器 Profile 对应一个 Amex 账号。
 - `dist/amex-profile-cleanup.mjs`：在导出和授权均已完成后，将已打开的目标 Profile 清理为一个 Amex Overview 标签页。
 
