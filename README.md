@@ -27,7 +27,7 @@ Amex Helper 用于导出 American Express 卡片余额、Membership Rewards 积�
 node dist/amex-profile-cleanup.mjs --config amex-login.local.ini --profile 03
 ```
 
-命令按配置里的账号短编号选择已经打开的 Profile，确认 Amex Overview 就绪后关闭该 Profile 的其他标签页。重复传入 `--profile` 可清理多个已完成的 Profile。
+命令按配置里的账号短编号选择已经打开的 Profile，验证 Amex Overview 地址与登录会话并保留既有标签页。重复传入 `--profile` 可清理多个已完成的 Profile。
 
 ## 油猴脚本
 
@@ -270,3 +270,9 @@ acc no,card,card ending,product,benefit id,benefit name,category,period,status,u
 | `period start` | Benefit 当前周期开始日期。 |
 | `period end` | Benefit 当前周期结束日期。 |
 | `last updated` | 更新时间；没有数据时为空。 |
+
+## 交易读取耗时与并发
+
+`--serial` 让账号依次运行。需要单账号按原有上限并行读取虚拟卡历史时，可加 `--virtual-concurrency 4`，允许 1 到 4，未设置时沿用账号并发值。遇到限流保留原退避策略。指定日期区间仍会按年分页读取，之后筛选日期和核对虚拟卡历史，短日期区间也可能耗时数分钟。
+
+`AMEX_TIMING` 行仅显示阶段及数值。`activity_ms` 为主卡读取，`virtual_ms` 含资格、列表与历史，`reconcile_ms` 为本地核对。逐卡的 `inventory_ms`、`pending_count` 和 `history_ms` 用于定位瓶颈。检查成功、跳过和警告数量，遇到 403 要报告覆盖缺口。
