@@ -219,8 +219,10 @@ Balance CSV 最后一行为 `total`。金额字段保留 2 位小数；如果任
 MR CSV：
 
 ```csv
-acc no,cards,mr account,earned,all redeemed,airlines redeemed,35% redeem left,pending,est pending,balance
+acc no,cards,mr account,earned,all redeemed,airlines redeemed,35% redeem left,pending,est pending,balance,account default card,mr default card
 ```
+
+MR 的 `account default card` 沿用 Travel GraphQL 的 `data.membership[].demographics.isTopCard`，仅标记登录账号默认卡所属池。每池的 `mr default card` 取 ReadCardAccountVitals.v1 的 `loyaltyAccounts[].relationships[]` 中唯一的 `primary=true` 信用卡关系（Primary Card）。按 `loyaltyAccountIdentifier` 分池，用关系的 `accountToken` 关联 Member 的 `account_token`，同池各卡证据必须一致。两列均写原始卡片 Key，可能不同，不能用首卡、角色、当前选择或另一列代填。缺失、冲突或无法唯一映射时留空。小计和总计两列均空。历史 CSV 的 `default card` 只对应 `account default card`。
 
 字段说明：
 
